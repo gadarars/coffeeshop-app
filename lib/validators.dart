@@ -3,6 +3,19 @@ class Validators {
     if (value == null || value.isEmpty) {
       return 'Name is required';
     }
+    if (value.length > 50) {
+      return 'At most 50 characters'; // same limit as firestore.rules
+    }
+    return null;
+  }
+
+  static String? validatePassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Password is required';
+    }
+    if (value.length < 6) {
+      return 'At least 6 characters';//firebase min
+    }
     return null;
   }
 

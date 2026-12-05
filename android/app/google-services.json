@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "448225071406",
+    "firebase_url": "https://coffee-4e1c0-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "coffee-4e1c0",
+    "storage_bucket": "coffee-4e1c0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:448225071406:android:e3e76b1595a52fc19f6abf",
+        "android_client_info": {
+          "package_name": "com.example.app2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBoFDvIjE8mAt3otPAMSFwN6AOnIRdj204"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

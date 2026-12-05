@@ -1,4 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'services/presence_service.dart';
 import 'validators.dart';
 import 'welcome_screen.dart';
 
@@ -12,7 +15,9 @@ class SignUpScreen extends StatefulWidget {
 class _SignUpScreenState extends State<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
+  final _emailController = TextEditingController(
+    text: FirebaseAuth.instance.currentUser!.email,
+  );
   final _phoneController = TextEditingController();
   final _drinkController = TextEditingController();
 
@@ -48,6 +53,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _emailController,
+                    readOnly: true, // comes from the account
                     keyboardType: TextInputType.emailAddress,
                     decoration: const InputDecoration(
                       labelText: 'Email',
@@ -78,6 +84,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ElevatedButton(
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
+                        final uid = FirebaseAuth.instance.currentUser!.uid;
+                        // Not awaited: offline, Firestore keeps the write
+                        // and sends it later.
+                        FirebaseFirestore.instance
+                            .collection('users')
+                            .doc(uid)
+                            .set({
+                          'userId': uid,
+                          'name': _nameController.text,
+                          'email': _emailController.text,
+                          'phone': _phoneController.text,
+                          'favoriteDrink': _drinkController.text,
+                          'createdAt': FieldValue.serverTimestamp(),
+                        }).catchError((e) => debugPrint('Not saved: $e'));
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -85,6 +105,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 WelcomeScreen(name: _nameController.text),
                           ),
                         );
+                        PresenceService.start();
                       }
                     },
                     child: const Text('Continue'),

@@ -1,10 +1,21 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'MenuScreen.dart';
-import 'sign_up_screen.dart';
+import 'firebase_options.dart';
+import 'pulsing_logo.dart';
+import 'screens/auth_screen.dart';
+import 'services/presence_service.dart';
 
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  if (FirebaseAuth.instance.currentUser != null) {
+    PresenceService.start(); // returning user
+  }
   runApp(const CoffeeShopApp());
 }
 
@@ -16,8 +27,31 @@ class CoffeeShopApp extends StatefulWidget {
   State<CoffeeShopApp> createState() => _CoffeeShopAppState();
 }
 
-class _CoffeeShopAppState extends State<CoffeeShopApp> {
+class _CoffeeShopAppState extends State<CoffeeShopApp>
+    with WidgetsBindingObserver {
   ThemeMode _themeMode = ThemeMode.light;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    debugPrint('Lifecycle: $state');
+    if (state == AppLifecycleState.resumed) {
+      PresenceService.setOnline();
+    } else if (state == AppLifecycleState.paused) {
+      PresenceService.setOffline();
+    }
+  }
 
   void _toggleTheme() {
     setState(() {
@@ -35,16 +69,6 @@ class _CoffeeShopAppState extends State<CoffeeShopApp> {
       GoRoute(
         path: '/',
         builder: (context, state) => StartScreen(onToggleTheme: _toggleTheme),
-        routes: [
-          GoRoute(
-            path: 'signup',
-            builder: (context, state) => const SignUpScreen(),
-          ),
-          GoRoute(
-            path: 'menu',
-            builder: (context, state) => const MenuScreen(),
-          ),
-        ],
       ),
     ],
   );
@@ -82,11 +106,7 @@ class StartScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircleAvatar(
-                radius: 42,
-                backgroundColor: colors.onPrimary,
-                child: Icon(Icons.local_cafe, size: 44, color: colors.primary),
-              ),
+              const PulsingLogo(),
               const SizedBox(height: 16),
               Text(
                 'Coffee Shop',
@@ -103,7 +123,18 @@ class StartScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               ElevatedButton(
-                onPressed: () => context.go('/signup'),
+                onPressed: () {
+                  if (FirebaseAuth.instance.currentUser == null) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AuthScreen(),
+                      ),
+                    );
+                  } else {
+                    openAfterAuth(context, replace: false);
+                  }
+                },
                 child: const Text('Get Started'),
               ),
               TextButton(
